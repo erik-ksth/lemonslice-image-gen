@@ -6,11 +6,11 @@ import { imageGen } from '@/services/imageGen';
 
 interface GenerateFormProps {
      isOpen: boolean;
-     onImageGenerated: (imageUrl: string) => void;
+     onImagesGenerated: (imageUrls: string[]) => void;
      onGenerateStart: () => void;
 }
 
-export default function GenerateForm({ isOpen, onImageGenerated, onGenerateStart }: GenerateFormProps) {
+export default function GenerateForm({ isOpen, onImagesGenerated, onGenerateStart }: GenerateFormProps) {
      const [inputValue, setInputValue] = useState('');
      const [isGenerating, setIsGenerating] = useState(false);
 
@@ -26,12 +26,18 @@ export default function GenerateForm({ isOpen, onImageGenerated, onGenerateStart
                const result = await imageGen(inputValue);
                console.log('Result:', result);
 
-               // The result should contain the image URL
-               if (result && result.images && result.images[0] && result.images[0].url) {
-                    onImageGenerated(result.images[0].url);
-                    setIsGenerating(false);
+               // The result should contain the image URLs
+               if (result && result.images && Array.isArray(result.images)) {
+                    const imageUrls = result.images.map((img: { url: string }) => img.url).filter(Boolean);
+                    if (imageUrls.length > 0) {
+                         onImagesGenerated(imageUrls);
+                         setIsGenerating(false);
+                    } else {
+                         console.error('No valid image URLs found in result:', result);
+                         setIsGenerating(false);
+                    }
                } else {
-                    console.error('No image URL found in result:', result);
+                    console.error('No images found in result:', result);
                     setIsGenerating(false);
                }
           } catch (error) {

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import Image from 'next/image';
 import BottomBar from '@/components/BottomBar';
 import GenerateForm from '@/components/GenerateForm';
 
@@ -16,7 +17,8 @@ export default function Page() {
   const [currentText, setCurrentText] = useState('');
   const [currentPromptIndex, setCurrentPromptIndex] = useState(0);
   const [isFormOpen, setIsFormOpen] = useState(false);
-  const [generatedImage, setGeneratedImage] = useState<string | null>(null);
+  const [generatedImages, setGeneratedImages] = useState<string[]>([]);
+  const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [isGenerating, setIsGenerating] = useState(false);
 
   useEffect(() => {
@@ -48,14 +50,15 @@ export default function Page() {
     setIsFormOpen(false);
   };
 
-  const handleImageGenerated = (imageUrl: string) => {
-    setGeneratedImage(imageUrl);
+  const handleImagesGenerated = (imageUrls: string[]) => {
+    setGeneratedImages(imageUrls);
+    setCurrentImageIndex(0);
     setIsFormOpen(false);
     setIsGenerating(false);
   };
 
-  const handleGenerateAnother = () => {
-    setIsFormOpen(true);
+  const handleNextImage = () => {
+    setCurrentImageIndex(prev => (prev + 1) % generatedImages.length);
   };
 
   const handleGenerateStart = () => {
@@ -66,19 +69,22 @@ export default function Page() {
     <div className="min-h-screen bg-black" onClick={isFormOpen ? handleFormClose : undefined}>
       {/* Main Content */}
       <div className="min-h-screen flex items-center justify-center p-6 pb-24">
-        {generatedImage ? (
+        {generatedImages.length > 0 ? (
           <div className="flex flex-col items-center gap-6">
-            <img
-              src={generatedImage}
-              alt="Generated image"
+            <Image
+              src={generatedImages[currentImageIndex]}
+              alt={`Generated image ${currentImageIndex + 1}`}
+              width={800}
+              height={600}
               className="max-w-full max-h-[70vh] object-contain rounded-lg shadow-2xl"
+              unoptimized
             />
             <div className="flex gap-4">
               <button
-                onClick={handleGenerateAnother}
+                onClick={handleNextImage}
                 className="px-6 py-3 bg-white text-black rounded-full hover:bg-gray-200 transition-colors duration-200 font-medium"
               >
-                Generate Another
+                Next Image
               </button>
             </div>
           </div>
@@ -98,7 +104,7 @@ export default function Page() {
       {/* Generate Form */}
       <GenerateForm
         isOpen={isFormOpen}
-        onImageGenerated={handleImageGenerated}
+        onImagesGenerated={handleImagesGenerated}
         onGenerateStart={handleGenerateStart}
       />
 

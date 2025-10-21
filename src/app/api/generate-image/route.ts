@@ -30,7 +30,7 @@ export async function POST(request: NextRequest) {
           prompt: prompt,
           // image_size: "portrait_4_3",
           aspect_ratio: "3:4",
-          num_images: 1,
+          num_images: 4,
         },
         logs: true,
         onQueueUpdate: (update) => {
