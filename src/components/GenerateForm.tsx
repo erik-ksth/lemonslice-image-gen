@@ -52,7 +52,7 @@ export default function GenerateForm({ isOpen, onImagesGenerated, onGenerateStar
 
      return (
           <div
-               className={`fixed bottom-0 left-0 right-0 bg-black border-t border-none p-4 transition-transform duration-300 ease-in-out ${isOpen ? 'translate-y-0' : 'translate-y-full'
+               className={`fixed bottom-0 left-0 right-0  border-t border-none p-4 transition-transform duration-500 bounce-out ${isOpen ? 'translate-y-0' : 'translate-y-full'
                     }`}
                style={{ transform: isOpen ? 'translateY(-100px)' : 'translateY(100%)' }}
                onClick={handleClick}
